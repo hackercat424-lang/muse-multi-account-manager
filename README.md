@@ -4,7 +4,20 @@
 
 当前版本 **0.5.3**，面向 Windows x64。社区项目，与 Muse 和 Meta 无官方关联。使用前请确认你有权使用相关账号，且使用方式符合服务条款。
 
-## 快速启动
+## 下载使用（普通用户）
+
+👉 **[下载 Windows 免安装版 v0.5.3](https://github.com/hackercat424-lang/muse-multi-account-manager/releases/download/v0.5.3/Muse-Team-Desktop-v0.5.3-Windows-x64-Portable.zip)**（约 165 MB，无需安装 Node.js，无需输入命令）
+
+1. 下载上面的 ZIP，**完整解压**到一个文件夹（不要在压缩包里直接运行）。
+2. 双击解压出来的 `Muse Team Desktop.exe`。
+3. 创建本地工作区，添加账号，在应用内手动登录你自己的 Muse 账号。
+4. 进入「群聊工作台」，勾选成员，发送问题即可。
+
+> 首次运行 Windows 可能弹出 SmartScreen 安全提示（程序未做数字签名）：点「更多信息」→「仍要运行」即可。登录状态只保存在你自己的电脑上，不会上传。
+
+想看全部版本：[Releases 页面](https://github.com/hackercat424-lang/muse-multi-account-manager/releases)
+
+## 源码运行（开发者）
 
 建议使用 Windows x64、Node.js 24 和 npm。首次安装需要联网下载依赖和 Electron。请在包含 package.json 的目录中执行以下命令。
 
