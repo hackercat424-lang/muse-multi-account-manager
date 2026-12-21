@@ -1,0 +1,77 @@
+.room{height:100vh;background:linear-gradient(115deg,#e1ebff,#ebeef9 50%,#f3ebf8);color:#24304d}
+.bar,.desk,.chips,.person{display:flex;align-items:center;gap:10px}
+.bar{height:66px;padding:0 24px;background:#ffffffde}.bar span{padding-left:20px;color:#62708c}
+.desk{height:calc(100vh - 66px);display:grid;grid-template-columns:clamp(205px,19vw,310px) minmax(0,1fr) clamp(210px,18vw,300px);padding:14px;align-items:stretch}
+.rail,.dialog{border-radius:19px;background:#ffffffbb;overflow:auto;padding:16px;overflow-wrap:anywhere}
+.dialog{background:#fafbff;padding:0;display:flex;flex-direction:column;overflow:hidden}
+.room input:not([type]),.room textarea,.room select{font:inherit;width:100%;padding:10px;margin:5px 0;border:1px solid #dde3f0;border-radius:10px;background:white;resize:vertical;color:inherit}
+.room select{width:auto;max-width:135px;padding:6px}
+.person{width:100%;background:transparent;text-align:left;margin-bottom:7px;padding:10px 5px}
+.person:hover,.room button.on{color:#3155cb;background:#e4ecff}.person small{display:block;overflow:hidden;text-overflow:ellipsis;margin-top:4px}
+.history{flex:1;overflow:auto;padding:18px 24px}.history center{margin:10vh auto;color:#657596;line-height:2}
+.line{margin-bottom:18px}.line p,.room aside p{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0}
+.line p{background:white;padding:12px 16px;border-radius:3px 15px 15px;width:fit-content;max-width:86%;box-shadow:0 3px 12px #2343710a;color:#283452;text-align:left}
+.mine{text-align:right}.mine p{margin-left:auto;background:#416be0;color:white;border-radius:15px 3px 15px 15px}
+.compose{padding:10px 16px;background:linear-gradient(120deg,#f1f5ff,#e7f6fa);border-top:1px solid #e7ebf1}
+.chips{gap:5px;flex-wrap:wrap;font-size:13px}.chips button,.line button{padding:6px 9px}.line button{font-size:12px}.chips:first-child{max-height:75px;overflow:auto}.rail label{margin:10px 0}.rail h4{margin:20px 0 8px}.room aside h3{overflow-wrap:anywhere}
+details{padding:18px;background:white;border-radius:12px;margin:16px 0}summary{cursor:pointer;font-weight:600}.room section p{white-space:pre-wrap;overflow-wrap:anywhere}
+
+/* Conversation workspace */
+.room{background:#edf2fa;color:var(--ink)}
+.bar{height:66px;background:#fff;border-bottom:1px solid var(--edge);padding:0 22px}
+.bar strong{display:flex;align-items:center;gap:4px}
+.bar span{font-size:13px;color:var(--muted)}
+.desk{gap:0;padding:0;grid-template-columns:clamp(212px,19vw,292px) minmax(0,1fr) clamp(224px,19vw,296px);grid-template-rows:minmax(0,1fr)}
+.desk.collapsed{grid-template-columns:clamp(212px,19vw,292px) minmax(0,1fr)}
+.collapsed>.rail:last-child{display:none}
+.rail,.dialog{border-radius:0;min-height:0;min-width:0}
+.rail{padding:18px;background:#f5f8fd;border-right:1px solid var(--edge)}
+.rail:last-child{background:#fff;border-left:1px solid var(--edge);border-right:none}
+.rail h3{font-size:16px;margin:0 0 20px}
+.rail .groupname{margin:16px 0 22px;padding:14px;background:#e1eaff;border-radius:11px;color:#254cae;font-size:15px}
+.rail h4{border-top:1px solid var(--edge);padding-top:18px;margin-top:18px}
+.rail label{display:flex;align-items:center;gap:9px;color:var(--ink);cursor:pointer;padding:3px 0}
+.rail input[type=checkbox]{width:16px;height:16px}
+.rail:last-child>button{color:#a53946;background:#fff5f5;font-size:13px}
+.rail p{font-size:13px;line-height:1.65}
+.person{padding:11px 6px;gap:12px;margin:2px 0}
+.person span{font-weight:600}
+.person small{font-weight:400;color:var(--muted)}
+.person:last-of-type{margin-bottom:18px}
+.room [data-tone]{background:#e0e9ff;color:#284986;font-size:13px}
+.room [data-tone="1"]{background:#d0f0e7;color:#166451}
+.room [data-tone="2"]{background:#ffebd1;color:#864a15}
+.room [data-tone="3"]{background:#e9e3fb;color:#604698}
+.dialog{background:#f9fbff}
+.dialog header{flex:none;height:62px;padding:0 22px}
+.dialog header span{font-size:16px;font-weight:650}
+.dialog header button{font-size:13px;padding:7px 12px}
+.history{padding:22px 26px;scrollbar-gutter:stable}
+.older{display:block;margin:0 auto 24px;font-size:12px}
+.line{position:relative;padding-left:49px;margin-bottom:23px}
+.line.mine{padding:0}
+.face{position:absolute;left:0;top:0}
+.line small{color:#5c6c83;font-size:12px;font-variant-numeric:tabular-nums}
+.line small strong{font-size:14px;letter-spacing:0;color:#223855}
+.line p{font-size:14px;line-height:1.78;margin:7px 0 0;padding:11px 15px;border:1px solid #e2e9f4;box-shadow:0 2px 5px #2b446206;max-width:min(92%,68ch)}
+.line.mine p{margin-left:auto;background:#315bd1;color:white;border-color:#315bd1}
+.line button{position:absolute;right:0;top:-4px;background:transparent;color:#425e95;font-size:12px;padding:4px 8px}
+.line.mine button{right:138px;left:auto}
+.line button:hover,.line button.on{background:#e0ebff;color:#264ba2}
+.compose{padding:12px 18px 15px;background:white;border-top:1px solid var(--edge);max-height:55%;overflow:auto}
+.dialog .compose{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px}
+.compose .chips{gap:5px}
+.dialog .compose>.chips:not(.phase,.states){width:100%}
+.compose .phase{font-weight:600;color:#354d6b;max-width:100%}
+.compose .states{flex:1;min-width:230px}
+.states button{font-size:12px;background:#f2f5fb;color:#475d79;border-radius:7px}
+.states button[data-done=true]{color:#146853;background:#e6f6ef}
+.chips button{font-size:13px;padding:6px 10px}
+.chips button.on{background:#e0ebff;color:#234eae;font-weight:650}
+.compose textarea{margin:0;background:#f7f9fc;border-color:#dee6f1;padding:12px 14px;line-height:1.6;min-height:62px}
+.compose textarea:focus{background:#fff;outline:1px solid #476edb}
+.compose .chips:last-child span{font-size:12px;color:#55677f}
+#sendNow{padding:9px 20px;font-weight:600;border-radius:10px}
+#sendNow:disabled{background:#4969b6;opacity:.8}
+@media(max-width:1100px){.desk:not(.collapsed){grid-template-columns:190px minmax(0,1fr) 206px}.rail{padding:12px}.history{padding:16px}.dialog .compose{padding:10px 12px}.line{padding-left:43px}.face{width:34px;height:34px}}
+@media(max-height:720px){.bar{height:54px}.desk{height:calc(100vh - 54px)}.dialog header{height:48px}.compose select{margin:0}.compose textarea{padding:7px 10px;min-height:50px}.dialog .compose{gap:4px 8px}.line{margin-bottom:15px}}
