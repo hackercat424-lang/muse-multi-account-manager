@@ -1,0 +1,46 @@
+name: Windows portable 0.6.0
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/portable-060.yml']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 1c7bb9b4489915ffd0ab724ebe3b6c0961af8cbc
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm test
+      - run: node node_modules/electron/install.js
+      - run: npm run pack
+      - shell: pwsh
+        run: |
+          $app = 'release/win-unpacked/Muse Team Desktop.exe'
+          $p = Start-Process $app -ArgumentList '--smoke' -PassThru -Wait
+          if ($p.ExitCode -ne 0) { throw 'Smoke test failed' }
+          Copy-Item README.md,LICENSE release/win-unpacked/
+          Compress-Archive -Path release/win-unpacked/* -DestinationPath Muse-Team-Desktop-v0.6.0-Windows-x64-Portable.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: portable
+          path: Muse-Team-Desktop-v0.6.0-Windows-x64-Portable.zip
+  release:
+    needs: build
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: portable
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create v0.6.0 Muse-Team-Desktop-v0.6.0-Windows-x64-Portable.zip --repo "$GITHUB_REPOSITORY" --target 1c7bb9b4489915ffd0ab724ebe3b6c0961af8cbc --title "Muse Team Desktop v0.6.0" --notes "Windows x64 免安装版。完整解压后运行 Muse Team Desktop.exe。支持十账号协作、分批加载和并发评审。"
