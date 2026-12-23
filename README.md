@@ -6,7 +6,7 @@
 
 ## 下载使用（普通用户）
 
-👉 **[下载 Windows 免安装版 v0.5.3](https://github.com/hackercat424-lang/muse-multi-account-manager/releases/download/v0.5.3/Muse-Team-Desktop-v0.5.3-Windows-x64-Portable.zip)**（约 165 MB，无需安装 Node.js，无需输入命令）
+👉 **[下载 Windows 免安装版 v0.6.0](https://github.com/hackercat424-lang/muse-multi-account-manager/releases/download/v0.6.0/Muse-Team-Desktop-v0.6.0-Windows-x64-Portable.zip)**（约 168 MB，无需安装 Node.js，无需输入命令）
 
 1. 下载上面的 ZIP，**完整解压**到一个文件夹（不要在压缩包里直接运行）。
 2. 双击解压出来的 `Muse Team Desktop.exe`。
@@ -16,6 +16,10 @@
 > 首次运行 Windows 可能弹出 SmartScreen 安全提示（程序未做数字签名）：点「更多信息」→「仍要运行」即可。登录状态只保存在你自己的电脑上，不会上传。
 
 想看全部版本：[Releases 页面](https://github.com/hackercat424-lang/muse-multi-account-manager/releases)
+
+## v0.6.0 更新
+
+支持 10 个账号，分批检查登录，最多 3 名成员同时执行或评审。升级时请退出旧版，在同一 Windows 用户下启动新版即可沿用本地工作区。
 
 ## 源码运行（开发者）
 
