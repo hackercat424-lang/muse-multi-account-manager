@@ -97,3 +97,18 @@ it('routes a direct mention and review or relay in the same room',async()=>{
  if(prompts.length>1)expect(prompts[1]).toContain('交付-A')
  }
 })
+it('allows 10 participants and limits each execution wave to 3',async()=>{
+ const s=db()
+ for(let i=0;i<10;i++)s.change('create','','Example '+i)
+ const team=s.list(),ids=team.map(a=>a.id)
+ validate('roomSend',{ids,text:'demo',label:'并行'})
+ validate('bossStart',{ids,text:'demo'})
+ expect(()=>validate('bossStart',{ids:[...ids,s.change('create','','Extra')!],text:'demo'})).toThrow()
+ let peak=0,count=0,total=0
+ await coordinate(team,'sample',async a=>{
+ total++;peak=Math.max(peak,++count)
+ await new Promise(r=>setTimeout(r,10))
+ count--;return a.label
+ })
+ expect(peak).toBe(3);expect(total).toBe(20)
+})

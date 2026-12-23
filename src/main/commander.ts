@@ -8,12 +8,14 @@ function page(action:string,fixture:boolean,text:string,marker:string){
  const box=Array.from(document.querySelectorAll<HTMLTextAreaElement>('textarea[aria-label="消息"],textarea[aria-label="Message"],textarea[placeholder="消息"],textarea[placeholder="Message"]')).find(x=>x.offsetWidth&&!x.disabled&&!x.readOnly)
  const generating=Array.from(document.querySelectorAll<HTMLElement>('button[aria-label*="停止"],button[aria-label*="Stop"]')).some(x=>x.offsetWidth)
  if(action==='read'){
- const nodes=Array.from(document.querySelectorAll<HTMLElement>('.bg-chat-user-bubble,[class*="hatch-agent-bubble-bg"],[data-message-author-role]')).filter(n=>n.getClientRects().length)
+ const nodes=Array.from(document.querySelectorAll<HTMLElement>('.bg-chat-user-bubble,[class*="hatch-agent-bubble-bg"],[data-message-author-role]'))
  let found=false,parts:string[]=[]
- for(const n of nodes){
+ for(let i=nodes.length-1;i>=0;i--){
+ const n=nodes[i]
+ if(!n.getClientRects().length)continue
  if(n.matches('.bg-chat-user-bubble,[data-message-author-role=user]')){
- found=marker.startsWith('plain:')?n.innerText.trim().replace(/^(?:你|You)[:：]\s*/i,'')===marker.slice(6)&&!n.hasAttribute('data-before-dispatch'):n.innerText.includes(marker);parts=[]
- }else if(found&&n.matches('[class*="hatch-agent-bubble-bg"],[data-message-author-role=assistant]')&&!n.parentElement?.closest('[class*="hatch-agent-bubble-bg"],[data-message-author-role=assistant]'))parts.push(n.innerText.trim())
+ found=marker.startsWith('plain:')?n.innerText.trim().replace(/^(?:你|You)[:：]\s*/i,'')===marker.slice(6)&&!n.hasAttribute('data-before-dispatch'):n.innerText.includes(marker);break
+ }else if(n.matches('[class*="hatch-agent-bubble-bg"],[data-message-author-role=assistant]')&&!n.parentElement?.closest('[class*="hatch-agent-bubble-bg"],[data-message-author-role=assistant]'))parts.unshift(n.innerText.trim())
  }
  return found?(generating?'生成中':'回复:'+parts.join('\n').trim().slice(0,30000)):'等待发送确认'
  }
@@ -65,10 +67,14 @@ export class Commander{
  void this.run(team,goal,mode).catch(e=>this.finish(this.stopFlag?'已停止，已发送的消息不会撤回':this.state.phase+' · '+e.message))
  }
  private async run(team:Account[],goal:string,mode:Mode){
- for(const a of team){this.get(a.id);this.state.status![a.id]="检查登录"}
- this.warm(team.map(a=>a.id))
- try{await Promise.all(team.map(async a=>{
- this.state.phase='检查账号登录'
+ for(const a of team)this.state.status![a.id]="排队中"
+ for(let index=0;index<team.length;index+=4){
+ this.check()
+ const batch=team.slice(index,index+4)
+ for(const a of batch){this.get(a.id);this.state.status![a.id]="检查登录"}
+ this.warm(batch.map(a=>a.id))
+ try{await Promise.all(batch.map(async a=>{
+ this.state.phase='检查账号 '+(index+1)+'–'+(index+batch.length)+' / '+team.length
  for(let t=0;t<40;t++){
  const result=await this.invoke(a,'ready').catch(()=>{this.check();return '页面加载失败'})
  if(result==='ok'){this.state.status![a.id]='就绪';break}
@@ -76,8 +82,9 @@ export class Commander{
  await delay(500)
  }
  }))}finally{this.warm([])}
+ }
  const available=team.filter(a=>this.state.status![a.id]==='就绪')
- if(!available.length||available.length!==team.length&&mode!=='并行')throw Error('部分账号未就绪，请查看成员状态')
+ if(!available.length||mode!=='并行'&&(!available.includes(team[0])||available.length<2&&team.length>1))throw Error('部分账号未就绪，请查看成员状态')
  const roundState=this.state
  const send=async(a:Account,step:string,body:string)=>{
  this.state.status![a.id]=step+'中'

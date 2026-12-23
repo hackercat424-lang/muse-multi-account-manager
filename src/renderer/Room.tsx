@@ -8,7 +8,7 @@ const api=window.team.call as unknown as (op:Op,a?:Args)=>Promise<any>
 const modes=['并行','评审','接力','指挥官']
 export default function Room({s,run,exit}:{s:State,run:(o:Op,a?:Args)=>Promise<boolean>,exit:()=>void}){
  const all=s.accounts.filter(a=>a.status!=='disabled')
- const [d,set]=useState<Data>({name:'协作群',ids:all.map(a=>a.id),context:'',lines:[],mode:'并行'})
+ const [d,set]=useState<Data>({name:'协作群',ids:all.slice(0,10).map(a=>a.id),context:'',lines:[],mode:'并行'})
  const [ready,load]=useState(false),[msg,say]=useState(''),[q,type]=useState(''),[target,to]=useState(''),[share,mark]=useState<number[]>([]),[preview,show]=useState(''),[search,find]=useState(''),[confirm,ask]=useState(false)
  const atBottom=useRef(true)
  const [limit,expand]=useState(60),[details,toggle]=useState(true)
@@ -62,7 +62,7 @@ export default function Room({s,run,exit}:{s:State,run:(o:Op,a?:Args)=>Promise<b
  async function sendNow(text:string){
  if(!text.trim()||busy||running||!selected.length)return
  const body=[text.trim(),d.context&&'共享背景：'+d.context,context&&'引用材料：'+context].filter(Boolean).join('\n')
- if(body.length>4000||selected.length>6){say('请限制在 4000 字和 6 名成员内');return}
+ if(body.length>4000||selected.length>10){say('请限制在 4000 字和 10 名成员内');return}
  atBottom.current=true;start(true)
  try{
  const v:Mission=await api('roomSend',{ids:selected.map(a=>a.id),text:body,label:d.mode})
@@ -106,7 +106,7 @@ export default function Room({s,run,exit}:{s:State,run:(o:Op,a?:Args)=>Promise<b
  <textarea rows={2} maxLength={4000} onKeyDown={e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.nativeEvent.isComposing){e.preventDefault();sendNow(q)}}} placeholder="输入消息，Enter 发送，Shift + Enter 换行" value={q} onChange={e=>type(e.target.value)}/>
  <div className="chips"><span>{msg||(share.length?'已引用 '+share.length+' 条':'发送给 '+selected.length+' 位成员')}</span><button disabled={running||!q.trim()} onClick={()=>{append('结论',q.trim());type('')}}>记录结论</button><button className="primary" id="sendNow" disabled={running||busy||!q.trim()||!selected.length} onClick={()=>sendNow(q)}>发送　↑</button></div></div></div>
  <div className="rail" inert={running}><h3>群聊详情</h3><small>群名称</small><input maxLength={30} value={d.name} onChange={e=>update({name:e.target.value})}/>
- <h4>调整群成员</h4>{all.map(a=><label key={a.id}><input type="checkbox" checked={d.ids.includes(a.id)} onChange={e=>{to('');update({ids:e.target.checked?[...d.ids,a.id]:d.ids.filter(v=>v!==a.id)})}}/> {a.label}</label>)}
+ <h4>调整群成员 · {team.length}/10</h4>{all.map(a=><label key={a.id}><input type="checkbox" disabled={team.length>=10&&!d.ids.includes(a.id)} checked={d.ids.includes(a.id)} onChange={e=>{to('');update({ids:e.target.checked?[...d.ids,a.id]:d.ids.filter(v=>v!==a.id)})}}/> {a.label}</label>)}
  <h4>共享背景</h4><textarea rows={5} placeholder="会随消息发给本轮成员" maxLength={2000} value={d.context} onChange={e=>update({context:e.target.value})}/>
  <p>{d.mode==='并行'?'各成员同时收到消息，独立回答。':d.mode==='接力'?'按顺序传递前面成员的答复。':(selected[0]?.label||'首位成员')+(d.mode==='评审'?' 负责提案，其他成员评审。':' 负责分工和汇总。')}</p>
  <button onClick={()=>{if(confirm){update({lines:[],round:undefined,received:0});track(undefined);mark([])}ask(!confirm)}}>{confirm?'确认清空本地记录':'清空群聊记录'}</button>{confirm&&<button onClick={()=>ask(false)}>取消</button>}</div></div></div>

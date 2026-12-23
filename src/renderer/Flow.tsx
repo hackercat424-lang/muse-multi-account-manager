@@ -30,8 +30,8 @@ export default function Flow({s,run,exit}:{s:State,run:(op:Op,a?:Args)=>Promise<
  <small>{msg}</small><button className="primary" disabled={!preview.trim()} onClick={async()=>{const r=preview.trim();show('');edit(null);await update({results:[...j.results,r]});await run('hide')}}>{i===n?'保存最终成果':'确认交付，生成下一步'}</button></>:<p>当前账号不属于本步骤，请返回进度页。</p>}</aside>
  <main><header>{names[i%n]}　/　{steps[i]}</header><nav>{s.error||'请核对草稿后手动发送'}<button onClick={()=>run('home')}>返回 Muse</button></nav></main></div>
  return <div className="room"><aside><strong><i>М</i> 团队协作</strong><button onClick={exit}>← 返回账号管理</button>
- <div className="scroll">{!j.started?<><label>选择 2–4 个账号</label>{list.map(a=><div key={a.id} className="member">
- <input type="checkbox" checked={j.ids.includes(a.id)} disabled={n>=4&&!j.ids.includes(a.id)} onChange={e=>update({ids:e.target.checked?[...j.ids,a.id]:j.ids.filter(x=>x!==a.id)})}/> {a.label}
+ <div className="scroll">{!j.started?<><label>选择 2–10 个账号</label>{list.map(a=><div key={a.id} className="member">
+ <input type="checkbox" checked={j.ids.includes(a.id)} disabled={n>=10&&!j.ids.includes(a.id)} onChange={e=>update({ids:e.target.checked?[...j.ids,a.id]:j.ids.filter(x=>x!==a.id)})}/> {a.label}
  {j.ids.includes(a.id)&&<><textarea rows={2} maxLength={160} placeholder="职责与交付要求" value={j.roles[a.id]||''} onChange={e=>update({roles:{...j.roles,[a.id]:e.target.value}})}/><button disabled={a.id===j.ids[0]} onClick={()=>update({ids:[a.id,...j.ids.filter(x=>x!==a.id)]})}>{a.id===j.ids[0]?'负责人':'设为负责人'}</button></>}</div>)}</>:steps.map((v,k)=><div className="member" key={k}>{k<i?'✓ ':k===i?'→ ':'○ '}{v}</div>)}</div>
  {msg&&<small>{msg}</small>}
  {(j.started||missing)&&<button onClick={()=>{if(!reset){check(true);return}check(false);edit(null);update({ids:j.ids.filter(id=>list.some(a=>a.id===id)),started:false,results:[],goal:''})}}>{reset?'确认清除本轮进度':'新任务'}</button>}{reset&&<button onClick={()=>check(false)}>取消</button>}</aside>

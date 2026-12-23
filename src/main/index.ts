@@ -60,12 +60,12 @@ function keys(w:WebContents){
  const list=store.list().filter(a=>a.status!=='disabled')
  if(!list.length)return
  const i=list.findIndex(a=>a.id===active)
- const n=/^[1-9]$/.test(k.key)?Number(k.key)-1:k.code==='BracketRight'?(i+1)%list.length:k.code==='BracketLeft'?(i<=0?list.length-1:i-1):-1
+ const n=k.key==='0'?9:/^[1-9]$/.test(k.key)?Number(k.key)-1:k.code==='BracketRight'?(i+1)%list.length:k.code==='BracketLeft'?(i<=0?list.length-1:i-1):-1
  if(list[n]){e.preventDefault();open(list[n].id)}
  })
 }
 function open(id:string,prepare=false){
- if(!store.list().some(a=>a.id===id&&a.status!=='disabled'))throw Error()
+ if(!store.db.prepare("SELECT 1 FROM Account WHERE id=? AND status!='disabled'").get(id))throw Error()
  if(!views.has(id)){
  const ses=session.fromPartition(partition(id))
  if(!configured.has(ses)){
@@ -359,6 +359,37 @@ app.whenReady().then(async()=>{
  assert.equal(await js("document.querySelector('.history .line:last-child p').textContent"),boss.state.entries.at(-1)!.body)
  console.log('ROOM AUTO PASS',mode)
  }
+ const extra=Array.from({length:8},(_,k)=>store.change('create','','Test-'+(k+3))!)
+ const ten=store.list().map(x=>x.id)
+ for(const id of extra){
+ open(id,true)
+ const wc=views.get(id)!.webContents
+ await wc.loadFile(fixture)
+ await wc.executeJavaScript(`
+ document.body.innerHTML='<textarea aria-label="消息"></textarea><button aria-label="发送">send</button>'
+ window.calls=[]
+ document.querySelector('button').onclick=()=>{
+ const box=document.querySelector('textarea')
+ window.calls.push(box.value)
+ const u=document.createElement('div');u.className='bg-chat-user-bubble';u.innerText='你：'+String.fromCharCode(10,10)+box.value;document.body.append(u);box.value=''
+ const r=document.createElement('div');r.className='hatch-agent-bubble-bg';r.innerText='reply'+window.calls.length;document.body.append(r)
+ };true`)
+
+ }
+ assert.equal(new Set(ten.map(id=>views.get(id)!.webContents.session)).size,10)
+ win.webContents.sendInputEvent({type:'keyDown',keyCode:'0',modifiers:['control']})
+ await new Promise(r=>setTimeout(r,350))
+ assert.equal(active,ten[9])
+ hide()
+ for(const op of ['roomSend','bossStart'] as const){
+ const args={ids:ten,text:'capacity test'}
+ await handle(op,op==='roomSend'?{...args,label:'并行'}:args)
+ for(let i=0;i<200&&boss.state.running;i++)await new Promise(r=>setTimeout(r,100))
+ assert.equal(boss.state.phase,'已完成')
+ assert.equal(boss.state.entries.length,op==='roomSend'?10:20)
+ console.log(op,'PASS',boss.state.entries.length)
+ }
+ for(const id of extra)await handle('remove',{id,flag:true})
  await handle('remove',{id:b.id,flag:true})
  assert.equal(store.list().length,1)
  await js("team.call('list')")

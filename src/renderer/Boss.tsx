@@ -5,7 +5,7 @@ const call=window.team.call as unknown as (op:Op,args?:Args)=>Promise<Mission>
 export default function Boss({s,exit}:{s:State,exit:()=>void}){
  const list=s.accounts.filter(x=>x.status!=='disabled')
  const lead=list.find(x=>x.label.trim().toLowerCase()==='boss')||list[0]
- const [ids,pick]=useState(lead?[lead.id,...list.filter(x=>x!==lead).slice(0,3).map(x=>x.id)]:[])
+ const [ids,pick]=useState(lead?[lead.id,...list.filter(x=>x!==lead).slice(0,9).map(x=>x.id)]:[])
  const [q,type]=useState(''),[job,set]=useState<Mission>(),[pending,wait]=useState(false),[err,fail]=useState('')
  useEffect(()=>{
  let live=true
@@ -22,8 +22,8 @@ export default function Boss({s,exit}:{s:State,exit:()=>void}){
  }
  return <div className="room"><aside><strong><i>М</i> Boss 指挥官</strong>
  <button disabled={running||pending} onClick={exit}>← 账号管理</button>
- <div className="scroll"><label>负责人</label><select style={{width:'100%'}} disabled={running||pending} value={ids[0]} onChange={e=>pick([e.target.value,...ids.filter(x=>x!==e.target.value)].slice(0,4))}>{list.map(a=><option key={a.id} value={a.id}>{a.label}</option>)}</select>
- <label>参与成员 · 最多 3 名</label>{list.filter(a=>a.id!==ids[0]).map(a=><label className="member" key={a.id}><input type="checkbox" disabled={running||pending||ids.length===4&&!ids.includes(a.id)} checked={ids.includes(a.id)} onChange={e=>pick(e.target.checked?[...ids,a.id]:ids.filter(id=>id!==a.id))}/> {a.label}<small style={{display:'block'}}>{a.task||'由负责人分工'}</small></label>)}</div>
+ <div className="scroll"><label>负责人</label><select style={{width:'100%'}} disabled={running||pending} value={ids[0]} onChange={e=>pick([e.target.value,...ids.filter(x=>x!==e.target.value)].slice(0,10))}>{list.map(a=><option key={a.id} value={a.id}>{a.label}</option>)}</select>
+ <label>参与成员 · 最多 9 名</label>{list.filter(a=>a.id!==ids[0]).map(a=><label className="member" key={a.id}><input type="checkbox" disabled={running||pending||ids.length>=10&&!ids.includes(a.id)} checked={ids.includes(a.id)} onChange={e=>pick(e.target.checked?[...ids,a.id]:ids.filter(id=>id!==a.id))}/> {a.label}<small style={{display:'block'}}>{a.task||'由负责人分工'}</small></label>)}</div>
  <small>任务与本轮成果会在选中的账号间共享。每轮最多发送 {2*ids.length} 条消息，使用各账号额度。已有草稿不会被覆盖。</small></aside>
  <main style={{display:'flex',flexDirection:'column'}}><header><span>自动协作　/　{job?.phase||'读取进度…'}</span>{running&&<button onClick={()=>call('bossStop').then(set)}>停止任务</button>}</header>
  <div className="history">{!job?.goal?<center><h2>给 Boss 下达一项任务</h2>负责人拆解　→　成员交付　→　交叉评审　→　最终汇报</center>:<>

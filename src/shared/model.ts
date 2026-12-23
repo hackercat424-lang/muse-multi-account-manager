@@ -15,7 +15,7 @@ export function validate(op:Op,a:Args){
  for(const key of keys){
  const v=a[key as keyof Args]
  if(key==='ids'){
- if(!Array.isArray(v)||v.length<(op==="roomSend"?1:2)||v.length>(op==="roomSend"?6:4)||new Set(v).size!==v.length)throw Error()
+ if(!Array.isArray(v)||v.length<(op==="bossStart"?2:1)||v.length>(op==="group"?4:10)||new Set(v).size!==v.length)throw Error()
  for(const id of v){if(typeof id!=='string')throw Error();partition(id)}
  }else if(key==='text'){
  if(typeof v!=='string'||v.length>((op==='roomSave'||op==='flowSave')?2000000:op==='assign'?160:(op==='draft'||op==='prepare')?12000:4000)||v.includes('\0')||(op==='fill'||(op==='draft'||op==='prepare'))&&!v.trim())throw Error()
